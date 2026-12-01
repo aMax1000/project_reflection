@@ -297,11 +297,10 @@ RNG.prototype.choice = function(array) {
             }*/
         }
 
-        
 
         spicingup(coordpair,line){
            
-                if(coordpair==[-2,-2]){return}
+                if(coordpair[0]==-2 && coordpair[1]==-2){return}
                 const p1=coordpair[0]
                 const p2=coordpair[1]
                 const counter=p2-p1-1;
@@ -340,7 +339,9 @@ RNG.prototype.choice = function(array) {
         }
 
         spicingdown(coordpair,line){
-            if(coordpair==[-2,-2]){return}
+            //console.log(`coordpair:${coordpair}`)
+            //console.log(coordpair==-2,-2)
+            if(coordpair[0]==-2 && coordpair[1]==-2){return}
             const p1=coordpair[0]
             const p2=coordpair[1]
             const counter=p2-p1-1;
@@ -397,7 +398,7 @@ class Canvas{
     renderscale;
     offsety;
     offsetx;
-    constructor(canvas,renderscale=1,fig=new Fig,offsetx=canvas.width/2,offsety=canvas.height/2){
+    constructor(canvas,renderscale=1,fig=new Fig(),offsetx=canvas.width/2,offsety=canvas.height/2){
         this.canvas=canvas
         this.renderscale=renderscale
         this.offsetx=offsetx;
@@ -434,17 +435,21 @@ drawline(line,lim1,lim2){
 }
 
 renderlines(){
+    console.log(`this.canvas:`)
+    console.log(this.canvas)
   const context = this.canvas.getContext('2d');
-  //console.log(this.fig.arrup.linearr)
-for(let i=0;i<this.fig.arrup.linearr.length;i++){
+  const clone=structuredClone(this.fig)
+  console.log(`clone:`)
+  console.log(clone)
+for(let i=0;i<clone.arrup.linearr.length;i++){
             context.strokeStyle = "blue";
         context.lineWidth = 2;
-    this.drawline(this.fig.arrup.linearr[i].rotated(),this.fig.arrup.secup[i],this.fig.arrup.secup[i+1])//
+    this.drawline((clone.arrup.linearr[i]).rotated(),clone.arrup.secup[i],clone.arrup.secup[i+1])//
 }
-for(let i=0;i<this.fig.arrdown.linearr.length;i++){
+for(let i=0;i<clone.arrdown.linearr.length;i++){
             context.strokeStyle = "yellow";
         context.lineWidth = 2;
-    this.drawline(this.fig.arrdown.linearr[i].rotated(),this.fig.arrdown.secup[i],this.fig.arrdown.secup[i+1])//
+    this.drawline((clone.arrdown.linearr[i]).rotated(),clone.arrdown.secup[i],clone.arrdown.secup[i+1])//
 }
 };
 renderbreakpoints(){
@@ -468,6 +473,8 @@ renderbreakpoints(){
 }
 
 figtocanvasline(figlines){
+    console.log(`this.fig before init:`)
+    console.log(this.fig)
     this.fig=new Fig();
     console.log(`this.fig after init(should be empty):`)
     console.log(this.fig)

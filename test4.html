@@ -44,6 +44,8 @@
         let input=rand.value
         console.log(but.value)
         const parent = document.getElementById("parent")
+        const canvell=new Canvas(1,10);
+        let figsconsole=[]
         for(let i=0;i<input;i++){
             console.log(`============ELEMENT ${i}============`)
             figlines.push(new Line(getRandomArbitrary(-10,10),getRandomArbitrary(-10,10)))
@@ -51,16 +53,18 @@
             const insideclone=clone.children[0]
             console.log(insideclone)
             const canv=insideclone.getElementsByClassName("canv")[0]
-            const canvell=new Canvas(canv,10);
+            canvell.canvas=canv;
             const span=insideclone.getElementsByClassName("span")[0]
             span.innerText=i;
-            canvell.figtocanvasline(figlines)
+            console.log(`figlines[i]:`)
+            console.log(figlines[i])
+            canvell.fig.addlinef(figlines[i])
             canvell.renderlines()
+            const copy = structuredClone(canvell.fig)
             console.log(`canvell.fig:`)
-            console.log(canvell.fig)
+            console.log(copy)
             parent.appendChild(clone)
         }
-        can.renderlines()
     }
     but.addEventListener("click",wrapper)
 </script>
