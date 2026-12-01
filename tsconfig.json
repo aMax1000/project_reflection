@@ -11,5 +11,5 @@
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true
   },
-  "include": ["justapi.ts", "test1.ts", "test2.ts", "test3.ts", "test4.ts"]
+  "include": ["justapi.ts", "test1.ts", "test2.ts", "test3.ts", "test4.ts","editor.ts"]
 }

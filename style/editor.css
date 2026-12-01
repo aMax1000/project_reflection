@@ -294,7 +294,7 @@ main{
     flex-direction: row;
     max-height: 100%;
 }
-.canvas{
+#canvas{
     flex-grow: 1;
     background-color: var(--secondary-faded);
     transition: var(--transition);
