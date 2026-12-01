@@ -96,3 +96,33 @@
                 }
                     //console.log(this.linearr[i])
         }*/
+
+// Runtime TypeScript loader. Pages fetched .ts and compiled it in the browser with Babel.
+// Needs <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script> before this.
+/*
+const tsJobs = new Map();
+function compileTs(specifier, base = document.baseURI) {
+    const abs = new URL(specifier, base).href;
+    if (!tsJobs.has(abs)) tsJobs.set(abs, compileTsAbs(abs));
+    return tsJobs.get(abs);
+}
+async function compileTsAbs(abs) {
+    const source = await (await fetch(abs)).text();
+    const { code } = Babel.transform(source, {
+        filename: "module.ts",
+        presets: ["typescript"],
+        sourceType: "module",
+    });
+    const specs = [...code.matchAll(/from\s+['"](\.[^'"]+)['"]/g)].map((match) => match[1]);
+    const resolved = new Map();
+    for (const spec of new Set(specs)) {
+        resolved.set(spec, await compileTs(spec, abs));
+    }
+    const rewritten = code.replace(
+        /from\s+(['"])(\.[^'"]+)\1/g,
+        (_, quote, spec) => `from ${quote}${resolved.get(spec)}${quote}`,
+    );
+    return URL.createObjectURL(new Blob([rewritten], { type: "text/javascript" }));
+}
+// await import(await compileTs("./test4.ts"));
+*/

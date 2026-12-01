@@ -1,0 +1,556 @@
+export function getRandomArbitrary(min: number, max: number): number {
+    return Math.random() * (max - min) + min;
+}
+
+export const maxrenderscale = 32767;
+export const maxsafevalue = Number.MAX_SAFE_INTEGER / (2 * maxrenderscale);
+
+export class RNG {
+    m = 0x80000000; // 2**31
+    a = 1103515245;
+    c = 12345;
+    state: number;
+
+    constructor(seed?: number) {
+        // 0 stays falsy, same as the original `seed ? seed : ...`
+        this.state = seed ? seed : Math.floor(Math.random() * (this.m - 1));
+    }
+
+    nextInt(): number {
+        this.state = (this.a * this.state + this.c) % this.m;
+        return this.state;
+    }
+
+    nextFloat(): number {
+        // returns in range [0,1]
+        return this.nextInt() / (this.m - 1);
+    }
+
+    nextRange(start: number, end: number): number {
+        // returns in range [start, end): including start, excluding end
+        // can't modulu nextInt because of weak randomness in lower bits
+        const rangeSize = end - start;
+        const randomUnder1 = this.nextInt() / this.m;
+        return start + Math.floor(randomUnder1 * rangeSize);
+    }
+
+    choice<T>(array: T[]): T {
+        return array[this.nextRange(0, array.length)];
+    }
+}
+
+export class Line {
+    coef: number;
+    move: number;
+
+    constructor(coef: number | string, move: number | string) {
+        this.coef = parseFloat(coef as string);
+        this.move = parseFloat(move as string);
+    }
+
+    funct(x: number): number {
+        return this.coef * x + this.move;
+    }
+
+    isover(x: number, y: number): boolean {
+        return (x * this.coef + this.move) > y;
+    }
+
+    isunder(x: number, y: number): boolean {
+        return (x * this.coef + this.move) < y;
+    }
+
+    intersection(line: Line): [number, number] | undefined {
+        const co = this.coef - line.coef;
+        if (co) {
+            const x = (-this.move + line.move) / co;
+            return [x, (x * this.coef + this.move)];
+        } else {
+            console.log("ERRROR PARALELING LINES");
+            return undefined;
+        }
+    }
+
+    intersectionx(line: Line): number | undefined {
+        const co = this.coef - line.coef;
+        if (co) {
+            const x = (-this.move + line.move) / co;
+            return x;
+        } else {
+            console.log("ERRROR PARALELING LINES");
+            return undefined;
+        }
+    }
+
+    intersectiony(line: Line): number | undefined {
+        const co = this.coef - line.coef;
+        if (co) {
+            const x = (-this.move + line.move) / co;
+            return x * this.coef + this.move;
+        } else {
+            console.log("ERRROR PARALELING LINES");
+            return undefined;
+        }
+    }
+
+    rotated(): Line {
+        return new Line(-1 / this.coef, this.move / this.coef);
+    }
+
+    reverse(): Line {
+        return new Line(-this.coef, -this.move);
+    }
+
+    strprint(): string {
+        return `coef: ${this.coef}\nmove: ${this.move} \n`;
+    }
+
+    yfilp(): Line {
+        return new Line(-this.coef, this.move);
+    }
+}
+
+export class Secarr {
+    linearr: Line[];
+    secup: number[];
+    b: boolean;
+
+    constructor(b = false) {
+        this.linearr = [];
+        this.secup = [-maxsafevalue, 10000000];
+        this.b = b;
+    }
+
+    findcross(line: Line): number {
+        let i = 0;
+        if (line.coef > this.linearr[i].coef) { return -1; }
+        if (line.coef == this.linearr[i].coef && line.move < this.linearr[i].move) {
+            return -1;
+        }
+        while (i < this.linearr.length && line.coef < this.linearr[i].coef) {
+            if (line.intersectionx(this.linearr[i])! <= this.secup[i + 1]) {
+                return i;
+            }
+            i++;
+        }
+        return -2;
+    }
+
+    findcrossrev(line: Line): number {
+        let i = this.linearr.length - 1;
+        if (line.coef > this.linearr[i].coef) { return this.linearr.length; }
+        if (line.coef == this.linearr[i].coef && line.move < this.linearr[i].move) {
+            return this.linearr.length;
+        }
+        while (i >= 0 && line.coef < this.linearr[i].coef) {
+            if (line.intersectionx(this.linearr[i])! <= this.secup[i + 1]) {
+                return i;
+            }
+            i--;
+        }
+        return -2;
+    }
+
+    findcrossalt(line: Line): number {
+        let i = 0;
+        if (line.coef < this.linearr[i].coef) { return -1; }
+        if (line.coef == this.linearr[i].coef && line.move > this.linearr[i].move) {
+            return -1;
+        }
+        while (i < this.linearr.length && line.coef > this.linearr[i].coef) {
+            if (line.intersectionx(this.linearr[i])! >= this.secup[i]) {
+                return i;
+            }
+            i++;
+        }
+        return -2;
+    }
+
+    findcrossrevalt(line: Line): number {
+        let i = this.linearr.length - 1;
+        if (line.coef < this.linearr[i].coef) {
+            return this.linearr.length;
+        }
+        if (line.coef == this.linearr[i].coef && line.move > this.linearr[i].move) {
+            return this.linearr.length;
+        }
+        while (i >= 0 && line.coef > this.linearr[i].coef) {
+            if (line.intersectionx(this.linearr[i])! >= this.secup[i]) {
+                return i;
+            }
+            i--;
+        }
+        return -2;
+    }
+
+    linecrossing(line: Line): [number, number] {
+        if (this.linearr.length == 0) {
+            return [-1, 0];
+        }
+        let p1: number;
+        let p2: number;
+        if (this.b) {
+            p1 = this.findcrossalt(line);
+            if (p1 == -2) { return [-2, -2]; }
+            p2 = this.findcrossrev(line);
+            if (p2 == -2) { return [-2, -2]; }
+        } else {
+            p1 = this.findcross(line);
+            console.log(`1p1:${p1}`);
+            if (p1 == -2) { return [-2, -2]; }
+            p2 = this.findcrossrevalt(line);
+            if (p2 == -2) { return [-2, -2]; }
+        }
+        if (p2 - p1 < 1) { console.log("ERROR p1-p2"); }
+        return [p1, p2];
+    }
+
+    strprint(): string {
+        let a = `sec:${this.secup[0]}\n\n`;
+        for (let i = 0; i < this.linearr.length; i++) {
+            a += this.linearr[i].strprint();
+            a += `\nsec: ${this.secup[i + 1]}\n\n`;
+        }
+        if (this.linearr.length == 0) {
+            a += `sec: ${this.secup[1]}\n`;
+        }
+        return a;
+    }
+
+    cut(line: Line): number | undefined {
+        console.log("cut");
+        if (this.linearr.length == 0) {
+            return -maxsafevalue;
+        }
+        console.log("cut2");
+        if (line.coef <= this.linearr[0].coef) {
+            return -maxsafevalue;
+        }
+        console.log("cut3");
+        const index = this.findcrossalt(line);
+        console.log(`index:${index}`);
+        const intersect = line.intersectionx(this.linearr[index]);
+        console.log(`intersect:${intersect}`);
+        this.secup.splice(0, index + 1, intersect!);
+        this.linearr.splice(0, index);
+        return intersect;
+    }
+
+    cutrev(line: Line): number | undefined {
+        console.log("cutrev");
+        if (this.linearr.length == 0) {
+            return maxsafevalue;
+        }
+        console.log("cutrev2");
+        if (line.coef >= this.linearr[this.linearr.length - 1].coef) {
+            return maxsafevalue;
+        }
+        console.log("cutrev3");
+        const index = this.findcrossrev(line);
+        console.log(`index:${index}`);
+        const intersect = line.intersectionx(this.linearr[index]);
+        console.log(`intersect:${intersect}`);
+        this.secup.splice(index + 1, this.secup.length - index, intersect!);
+        this.linearr.splice(index + 1, this.linearr.length - index);
+        return intersect;
+    }
+
+    cutalt(line: Line): number | undefined {
+        console.log("cutalt");
+        if (this.linearr.length == 0) {
+            return -maxsafevalue;
+        }
+        if (line.coef >= this.linearr[0].coef) {
+            return -maxsafevalue;
+        }
+        console.log("cutalt3");
+        const index = this.findcross(line);
+        console.log(`index:${index}`);
+        const intersect = line.intersectionx(this.linearr[index]);
+        console.log(`intersect:${intersect}`);
+        this.secup.splice(0, index + 1, intersect!);
+        this.linearr.splice(0, index);
+        return intersect;
+    }
+
+    cutrevalt(line: Line): number | undefined {
+        console.log("cutrevalt");
+        if (this.linearr.length == 0) {
+            return maxsafevalue;
+        }
+        console.log("cutrevalt2");
+        if (line.coef <= this.linearr[this.linearr.length - 1].coef) {
+            return maxsafevalue;
+        }
+        console.log("cutrevalt3");
+        const index = this.findcrossrevalt(line);
+        console.log(`index:${index}`);
+        const intersect = line.intersectionx(this.linearr[index]);
+        console.log(`intersect:${intersect}`);
+        this.secup.splice(index + 1, this.secup.length - index, intersect!);
+        this.linearr.splice(index + 1, this.linearr.length - index);
+        return intersect;
+    }
+}
+
+export class Fig {
+    arrup: Secarr;
+    arrdown: Secarr;
+    intersectup: number;
+    intersectdown: number;
+
+    constructor(linearray: Line[] = []) {
+        this.arrup = new Secarr();
+        this.arrdown = new Secarr(true);
+        this.intersectup = -maxsafevalue;
+        this.intersectdown = maxsafevalue;
+        /*for (const line of linearray) {
+            if (line.move > 0) {
+                this.arrup.push(line);
+            } else if (line.move < 0) {
+                this.arrdown.push(line);
+            } else {
+                console.log("ERROR OF LINES 0");
+            }
+        }*/
+    }
+
+    spicingup(coordpair: [number, number], line: Line): void {
+        if (coordpair[0] == -2 && coordpair[1] == -2) { return; }
+        const p1 = coordpair[0];
+        const p2 = coordpair[1];
+        const counter = p2 - p1 - 1;
+        if (counter < 0) { console.log("something went very wrong in linefinder"); }
+        let inter1: number | undefined;
+        let inter2: number | undefined;
+        console.log(`p1: ${p1}`);
+        if (p1 != -1) {
+            console.log("normal1");
+            inter1 = line.intersectionx(this.arrup.linearr[p1]);
+        } else {
+            console.log("strange1");
+            inter1 = this.arrdown.cut(line);
+            this.intersectup = inter1!;
+        }
+        console.log(`inter1:${inter1}`);
+        if (p2 != this.arrup.linearr.length) {
+            console.log("normal2");
+            inter2 = line.intersectionx(this.arrup.linearr[p2]);
+        } else {
+            console.log("strange2");
+            inter2 = this.arrdown.cutrev(line);
+            this.intersectdown = inter2!;
+        }
+
+        console.log(`inter2:${inter2}`);
+        if (inter1 != inter2) {
+            // array != 0 is always true; cast only satisfies the type checker
+            if ((this.arrup.linearr as unknown) != 0) {
+                this.arrup.secup.splice(p1 + 1, counter + 1, inter1!, inter2!);
+            } else {
+                this.arrup.secup[0] = inter1!;
+                this.arrup.secup[1] = inter2!;
+            }
+            this.arrup.linearr.splice(p1 + 1, counter, line);
+        }
+    }
+
+    spicingdown(coordpair: [number, number], line: Line): void {
+        if (coordpair[0] == -2 && coordpair[1] == -2) { return; }
+        const p1 = coordpair[0];
+        const p2 = coordpair[1];
+        const counter = p2 - p1 - 1;
+        let inter1: number | undefined;
+        let inter2: number | undefined;
+        if (p1 != -1) {
+            inter1 = line.intersectionx(this.arrdown.linearr[p1]);
+        } else {
+            inter1 = this.arrup.cutalt(line);
+            this.intersectup = inter1!;
+        }
+        if (p2 != this.arrdown.linearr.length) {
+            inter2 = line.intersectionx(this.arrdown.linearr[p2]);
+        } else {
+            inter2 = this.arrup.cutrevalt(line);
+            this.intersectdown = inter2!;
+        }
+        if (inter1 != inter2) {
+            if ((this.arrdown.linearr as unknown) != 0) {
+                this.arrdown.secup.splice(p1 + 1, counter + 1, inter1!, inter2!);
+            } else {
+                this.arrdown.secup[0] = inter1!;
+                this.arrdown.secup[1] = inter2!;
+            }
+            this.arrdown.linearr.splice(p1 + 1, counter, line);
+        }
+    }
+
+    addlinef(line: Line): void {
+        if (line.move > 0) {
+            this.spicingup(this.arrup.linecrossing(line), line);
+        } else if (line.move < 0) {
+            this.spicingdown(this.arrdown.linecrossing(line), line);
+        } else {
+            console.log(`move 0 ERROR`);
+        }
+    }
+
+    strprint(): string {
+        let a = "ARRUP:\n\n";
+        a += this.arrup.strprint();
+        a += "\n\n ARRDOWN:\n\n";
+        a += this.arrdown.strprint();
+        return a;
+    }
+}
+
+export class Canvas {
+    canvas: HTMLCanvasElement;
+    fig: Fig;
+    renderscale: number;
+    offsety: number;
+    offsetx: number;
+
+    constructor(
+        canvas: HTMLCanvasElement,
+        renderscale = 1,
+        fig = new Fig(),
+        offsetx = canvas.width / 2,
+        offsety = canvas.height / 2,
+    ) {
+        this.canvas = canvas;
+        this.renderscale = renderscale;
+        this.offsetx = offsetx;
+        this.offsety = offsety;
+        this.fig = fig;
+    }
+
+    drawline(line: Line, lim1?: number | null, lim2?: number | null): void {
+        const ctx = this.canvas.getContext("2d")!;
+        const canvasy1 = -this.offsety / this.renderscale;
+        const canvasy2 = (this.canvas.height - this.offsety) / this.renderscale;
+        const y1 = (lim1 == null ? canvasy1 : Math.max(canvasy1, lim1));
+        const y2 = (lim2 == null ? canvasy2 : Math.min(canvasy2, lim2));
+
+        if (y1 > y2) return;
+
+        const x1 = -y1 / line.coef - line.move / line.coef;
+        const x2 = -y2 / line.coef - line.move / line.coef;
+        ctx.beginPath();
+        ctx.moveTo(
+            this.offsetx + x1 * this.renderscale,
+            this.offsety + y1 * this.renderscale,
+        );
+        ctx.lineTo(
+            this.offsetx + x2 * this.renderscale,
+            this.offsety + y2 * this.renderscale,
+        );
+
+        ctx.stroke();
+    }
+
+    renderlines(): void {
+        console.log(`this.canvas:`);
+        console.log(this.canvas);
+        const context = this.canvas.getContext("2d")!;
+        const clone = structuredClone(this.fig);
+        console.log(`clone:`);
+        console.log(clone);
+        for (let i = 0; i < clone.arrup.linearr.length; i++) {
+            context.strokeStyle = "blue";
+            context.lineWidth = 2;
+            this.drawline((clone.arrup.linearr[i]).rotated(), clone.arrup.secup[i], clone.arrup.secup[i + 1]);
+        }
+        for (let i = 0; i < clone.arrdown.linearr.length; i++) {
+            context.strokeStyle = "yellow";
+            context.lineWidth = 2;
+            this.drawline((clone.arrdown.linearr[i]).rotated(), clone.arrdown.secup[i], clone.arrdown.secup[i + 1]);
+        }
+    }
+
+    renderbreakpoints(): void {
+        const context = this.canvas.getContext("2d")!;
+        for (const br of this.fig.arrup.secup) {
+            context.strokeStyle = "red";
+            context.lineWidth = 1;
+            context.beginPath();
+            context.moveTo(0, br * this.renderscale + this.offsety);
+            context.lineTo(this.canvas.height, br * this.renderscale + this.offsety);
+            context.stroke();
+        }
+        for (const br of this.fig.arrdown.secup) {
+            context.strokeStyle = "green";
+            context.lineWidth = 1;
+            context.beginPath();
+            context.moveTo(0, br * this.renderscale + this.offsety);
+            context.lineTo(this.canvas.height, br * this.renderscale + this.offsety);
+            context.stroke();
+        }
+    }
+
+    figtocanvasline(figlines: Line[]): void {
+        console.log(`this.fig before init:`);
+        console.log(this.fig);
+        this.fig = new Fig();
+        console.log(`this.fig after init(should be empty):`);
+        console.log(this.fig);
+        for (const line of figlines) {
+            this.fig.addlinef(line);
+        }
+        console.log(this.fig);
+        this.figtocanvas();
+    }
+
+    figtocanvas(): void {
+        const step = 1 / this.renderscale;
+        const context = this.canvas.getContext("2d")!;
+        const imageData = context.createImageData(this.canvas.height, this.canvas.width);
+        const dis2 = imageData.data;
+        let ittup = 0;
+        let ittdown = 0;
+        const ibase = parseInt(Math.max(0, (this.fig.intersectup * this.renderscale + this.offsety)) as unknown as string);
+        let currenti = -(this.offsety - ibase) / this.renderscale;
+        let track = ibase * this.canvas.height * 4;
+        let startj: number;
+        let endj: number;
+        for (let i = ibase; i < Math.min(this.canvas.height, this.fig.intersectdown * this.renderscale + this.offsety); i++) {
+
+            while (this.fig.arrup.secup[ittup + 1] < currenti) {
+                ittup++;
+            }
+            while (this.fig.arrdown.secup[ittdown + 1] < currenti) {
+                ittdown++;
+            }
+            if (this.fig.arrup.linearr.length != 0) {
+                endj = Math.min(this.canvas.width, parseInt(this.fig.arrup.linearr[ittup].funct(currenti) * this.renderscale as unknown as string) + this.offsetx);
+            } else {
+                endj = this.canvas.width;
+            }
+
+            if (this.fig.arrdown.linearr.length != 0) {
+                startj = Math.max(0, parseInt(this.fig.arrdown.linearr[ittdown].funct(currenti) * this.renderscale as unknown as string) + this.offsetx);
+            } else {
+                startj = 0;
+            }
+
+            if (startj < endj) {
+                track += startj * 4;
+                for (let j = startj; j < endj; j++) {
+                    dis2[track] = (0x00);
+                    track++;
+                    dis2[track] = (0xFF);
+                    track++;
+                    dis2[track] = (0x00);
+                    track++;
+                    dis2[track] = (0xFF);
+                    track++;
+                }
+                track += (this.canvas.width - endj) * 4;
+            } else {
+                track += this.canvas.width * 4;
+            }
+            currenti += step;
+        }
+        context.putImageData(imageData, 0, 0);
+    }
+}
