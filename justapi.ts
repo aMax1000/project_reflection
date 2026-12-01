@@ -43,9 +43,9 @@ export class Line {
     coef: number;
     move: number;
 
-    constructor(coef: number | string, move: number | string) {
-        this.coef = parseFloat(coef as string);
-        this.move = parseFloat(move as string);
+    constructor(coef: number, move: number) {
+        this.coef = coef;
+        this.move = move;
     }
 
     funct(x: number): number {
@@ -128,7 +128,7 @@ export class Secarr {
             return -1;
         }
         while (i < this.linearr.length && line.coef < this.linearr[i].coef) {
-            if (line.intersectionx(this.linearr[i])! <= this.secup[i + 1]) {
+            if (line.intersectionx(this.linearr[i])! >= this.secup[i]) {
                 return i;
             }
             i++;
@@ -143,7 +143,7 @@ export class Secarr {
             return this.linearr.length;
         }
         while (i >= 0 && line.coef < this.linearr[i].coef) {
-            if (line.intersectionx(this.linearr[i])! <= this.secup[i + 1]) {
+            if (line.intersectionx(this.linearr[i])! <= this.secup[i+1]) {
                 return i;
             }
             i--;
@@ -158,7 +158,7 @@ export class Secarr {
             return -1;
         }
         while (i < this.linearr.length && line.coef > this.linearr[i].coef) {
-            if (line.intersectionx(this.linearr[i])! >= this.secup[i]) {
+            if (line.intersectionx(this.linearr[i])! <= this.secup[i+1]) {
                 return i;
             }
             i++;
@@ -374,7 +374,7 @@ export class Fig {
             inter2 = this.arrup.cutrevalt(line);
             this.intersectdown = inter2!;
         }
-        if (inter1 != inter2) {
+        if (inter1 != inter2) {//this.intersectup
             if ((this.arrdown.linearr as unknown) != 0) {
                 this.arrdown.secup.splice(p1 + 1, counter + 1, inter1!, inter2!);
             } else {
@@ -450,21 +450,19 @@ export class Canvas {
     }
 
     renderlines(): void {
-        console.log(`this.canvas:`);
-        console.log(this.canvas);
         const context = this.canvas.getContext("2d")!;
-        const clone = structuredClone(this.fig);
-        console.log(`clone:`);
-        console.log(clone);
+        const clone = this.fig;
         for (let i = 0; i < clone.arrup.linearr.length; i++) {
             context.strokeStyle = "blue";
             context.lineWidth = 2;
-            this.drawline((clone.arrup.linearr[i]).rotated(), clone.arrup.secup[i], clone.arrup.secup[i + 1]);
+            const templine1=clone.arrup.linearr[i]
+            this.drawline(templine1.rotated(), clone.arrup.secup[i], clone.arrup.secup[i + 1]);
         }
         for (let i = 0; i < clone.arrdown.linearr.length; i++) {
             context.strokeStyle = "yellow";
             context.lineWidth = 2;
-            this.drawline((clone.arrdown.linearr[i]).rotated(), clone.arrdown.secup[i], clone.arrdown.secup[i + 1]);
+            const templine2=clone.arrdown.linearr[i]
+            this.drawline(templine2.rotated(), clone.arrdown.secup[i], clone.arrdown.secup[i + 1]);
         }
     }
 
@@ -489,15 +487,10 @@ export class Canvas {
     }
 
     figtocanvasline(figlines: Line[]): void {
-        console.log(`this.fig before init:`);
-        console.log(this.fig);
         this.fig = new Fig();
-        console.log(`this.fig after init(should be empty):`);
-        console.log(this.fig);
         for (const line of figlines) {
             this.fig.addlinef(line);
         }
-        console.log(this.fig);
         this.figtocanvas();
     }
 
@@ -508,7 +501,7 @@ export class Canvas {
         const dis2 = imageData.data;
         let ittup = 0;
         let ittdown = 0;
-        const ibase = parseInt(Math.max(0, (this.fig.intersectup * this.renderscale + this.offsety)) as unknown as string);
+        const ibase = Math.floor(Math.max(0, (this.fig.intersectup * this.renderscale + this.offsety)));
         let currenti = -(this.offsety - ibase) / this.renderscale;
         let track = ibase * this.canvas.height * 4;
         let startj: number;

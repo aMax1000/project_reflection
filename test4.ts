@@ -8,15 +8,13 @@ cont.fillStyle = "rgb(255,255,255)";
 cont.fillRect(0, 0, 500, 500);
 const can = new Canvas(canva, 20);
 const but = document.getElementById("new") as HTMLButtonElement;
-
 let figlines: Line[] = [];
 function wrapper(): void {
     const template = document.querySelector("#productrow") as HTMLTemplateElement;
     figlines = [];
     let input: string = rand.value;
-    console.log(but.value);
     const parent = document.getElementById("parent")!;
-    const canvell = new Canvas(1 as unknown as HTMLCanvasElement, 10);
+    const canvell = new Canvas(canva, 10);
     let figsconsole: unknown[] = [];
     for (let i = 0; i < (input as unknown as number); i++) {
         console.log(`============ELEMENT ${i}============`);
@@ -39,3 +37,4 @@ function wrapper(): void {
     }
 }
 but.addEventListener("click", wrapper);
+const linetemp=new Line(1.1, 2.2);

@@ -12,9 +12,8 @@ function wrapper() {
     const template = document.querySelector("#productrow");
     figlines = [];
     let input = rand.value;
-    console.log(but.value);
     const parent = document.getElementById("parent");
-    const canvell = new Canvas(1, 10);
+    const canvell = new Canvas(canva, 10);
     let figsconsole = [];
     for (let i = 0; i < input; i++) {
         console.log(`============ELEMENT ${i}============`);
@@ -37,3 +36,4 @@ function wrapper() {
     }
 }
 but.addEventListener("click", wrapper);
+const linetemp = new Line(1.1, 2.2);
