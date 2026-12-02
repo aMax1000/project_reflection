@@ -39,6 +39,20 @@ export class RNG {
     }
 }
 
+export type Pair<T1, T2> = {
+    first: T1;
+    second: T2;
+    constructor<T1,T2>(a1:T1,a2:T2){
+        this.first=a1;
+        this.
+    }
+};
+
+function compare<T1,T2>(P1: Pair<T1,T2>,P2:Pair<T1,T2>):boolean{
+    return P1.first==P2.first&&P1.second==P2.second
+}
+
+
 export class Line {
     coef: number;
     move: number;
@@ -183,7 +197,7 @@ export class Secarr {
         return -2;
     }
 
-    linecrossing(line: Line): [number, number] {
+    linecrossing(line: Line): Pair<number, number> {
         if (this.linearr.length == 0) {
             return [-1, 0];
         }
@@ -191,9 +205,9 @@ export class Secarr {
         let p2: number;
         if (this.b) {
             p1 = this.findcrossalt(line);
-            if (p1 == -2) { return [-2, -2]; }
+            if (p1 == -2) { return (-2, -2); }
             p2 = this.findcrossrev(line);
-            if (p2 == -2) { return [-2, -2]; }
+            if (p2 == -2) { return (-2, -2); }
         } else {
             p1 = this.findcross(line);
             console.log(`1p1:${p1}`);
@@ -414,7 +428,6 @@ export class Canvas {
     constructor(
         canvas: HTMLCanvasElement,
         renderscale = 1,
-        fig = new Fig(),
         offsetx = canvas.width / 2,
         offsety = canvas.height / 2,
     ) {
@@ -422,7 +435,7 @@ export class Canvas {
         this.renderscale = renderscale;
         this.offsetx = offsetx;
         this.offsety = offsety;
-        this.fig = fig;
+        this.fig = new Fig();
     }
 
     drawline(line: Line, lim1?: number | null, lim2?: number | null): void {
@@ -546,4 +559,32 @@ export class Canvas {
         }
         context.putImageData(imageData, 0, 0);
     }
+}
+class Point{
+    ax: Number;
+    ay: Number;
+    minangle: Number| undefined;
+    maxangle: Number| undefined;
+    constructor(ax:Number,
+        ay:Number, 
+        minangle: Number| undefined=undefined,
+        maxangle: Number| undefined=undefined){
+        this.ax=ax
+        this.ay=ay;
+        this.minangle=minangle;
+        this.maxangle=maxangle;
+    }
+}
+
+export class ReflectCan extends Canvas{
+    pointarray: Pair<Point,Number>[]=[]
+    constructor(
+        canvas: HTMLCanvasElement,
+        renderscale = 1,
+        offsetx = canvas.width / 2,
+        offsety = canvas.height / 2,
+    ) {
+        super(canvas,renderscale,offsetx,offsety)
+    }
+
 }
