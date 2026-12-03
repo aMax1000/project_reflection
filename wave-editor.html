@@ -14,9 +14,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
     <!-- STYLE -->
     <link rel="stylesheet" href="style/style.css">
-    <link rel="stylesheet" href="style/editor.css">
+    <link rel="stylesheet" href="style/editors.css">
 </head>
 <body>
+    <!-- HEADER -->
     <header class="glass">
         <button class="theme-switch" id="light">
             <img src="./imgs/theme-icon_light.svg">
@@ -28,6 +29,7 @@
     </header>
 
     <main>
+        <!-- TOP MENU -->
         <nav class="top-menu">
             <ul class="option"><li><p>Test1</p></li></ul>
             <ul class="option">
@@ -67,72 +69,51 @@
                 </li>
             </ul>
             <ul class="option"><li>Test1</li></ul>
-            <ul class="option"><li>Test2</li></ul>
             <ul class="option"><li>3</li></ul>
-            
+
             <div class="button-wrapper">
-                <button>Next »</button>
+                <a href="./figure-editor.html"><button>« Back to Wave Editor</button></a>
             </div>
         </nav>
+
+        <!-- LEFT MENU -->
         <div class="editor-wrapper">
             <div class="left-menu">
                 <div class="option">
-                    <p class="section-title">Title 1</p>
-                    <label for="range">Range title</label>
-                    <input class="slider" type="range" min="1" max="100" value="50">
-                </div>
-                <div class="option">
-                    <p class="section-title">Section title</p>
-                    <div class="checkbox">
-                        <label for="checkbox">Checkbox title</label>
-                        <input type="checkbox">
-                    </div>
-                    <div class="checkbox">
-                        <label for="checkbox">Checkbox title</label>
-                        <input type="checkbox">
+                    <p class="section-title">Час</p>
+                    <label for="range">...</label>
+                    <div class="flex-row-wrapper">
+                        <input class="slider" type="range" min="1" max="100" value="50">
+                        <input class="number-input" type="number" min="1" max="100" value="50">
                     </div>
                 </div>
-                <div class="option">
-                    <p class="section-title">Title 1</p>
-                    Test3
-                </div>
-                <div class="option">
-                    <p class="section-title">Title 1</p>
-                    Test4
-                </div>
 
-                <div class="option">Test1</div>
-                <div class="option">Test2</div>
-                <div class="option">Test3</div>
-                <div class="option">Test4</div>
-
-                <div class="option">Test1</div>
-                <div class="option">Test2</div>
-                <div class="option">Test3</div>
-                <div class="option">Test4</div>
-                
-                <div class="option">Test1</div>
-                <div class="option">Test2</div>
-                <div class="option">Test3</div>
-                <div class="option">Test4</div>
-                
-                <div class="option">Test1</div>
-                <div class="option">Test2</div>
-                <div class="option">Test3</div>
-                <div class="option">Test4</div>
-                
-                <div class="option">Test1</div>
-                <div class="option">Test2</div>
-                <div class="option">Test3</div>
-                <div class="option">Test4</div>
+                <div class="option">
+                    <p class="section-title">Створення точки</p>
+                    <label for="range">Час</label>
+                    <div class="flex-row-wrapper">
+                        <input class="slider" type="range" min="1" max="100" value="50">
+                        <input class="number-input" type="number" min="1" max="100" value="50">
+                    </div>
+                    <div class="flex-row-wrapper">
+                        <label for="number">Координата X:</label>
+                        <input class="number-input" type="number" min="1" max="100" value="50">
+                    </div>
+                    <div class="flex-row-wrapper">
+                        <label for="number">Координата Y:</label>
+                        <input class="number-input" type="number" min="1" max="100" value="50">
+                    </div>
+                    <button>Створити</button>
+                </div>
             </div>
             <div id="canvas">
-                
+                <!-- ... -->
             </div>
         </div>
     </main>
     
 
     <script src="style/style.js"></script>
+    <script src="style/editors.js"></script>
 </body>
 </html>

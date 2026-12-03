@@ -188,6 +188,12 @@ main{
     scrollbar-color: var(--secondary) var(--secondary-faded);
     scrollbar-width: auto;
 
+    .flex-row-wrapper{
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+    }
     .option{
         padding-top: 16px;
         padding-bottom: 6px;
@@ -226,10 +232,26 @@ main{
         padding-top: 6px;
     }
 
+    button{
+        background-color: var(--secondary);
+        border: var(--secondary-border);
+        border-radius: 8px;
+        padding: 8px 14px;
+        color: var(--secondary-text);
+        transition: var(--transition-fast);
+    }
+    button:hover{
+        background-color: var(--accent);
+        border: var(--accent-border);
+        color: var(--accent-text);
+        transform: scale(1.05);
+        transform-origin: center;
+    }
+
     .slider {
         -webkit-appearance: none;
         appearance: none;
-        width: 80%;
+        width: 60%;
         height: 4px;
         border-radius: 2px;
         background: var(--secondary-faded);
@@ -252,6 +274,35 @@ main{
         background: var(--accent);
         transition: var(--transition-fast);
         transform: scale(1.5);
+        transform-origin: center;
+    }
+
+    .number-input{
+        appearance: textfield;
+        text-align: center;
+        transition: var(--transition);
+        margin-left: 12px;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        padding: 2px;
+
+        border: var(--secondary-border);
+        border-radius: 6px;
+        transition: var(--transition-fast);
+    }
+    input[type="number"]{
+        border-radius: 5px;
+        background-color: var(--primary);
+        color: var(--primary-text);
+        transition: var(--transition-fast);
+    }
+    input[type="number"]:focus{
+        outline: none;
+    }
+    .number-input:hover{
+        border: var(--accent-border);
+        transform: scale(1.05);
         transform-origin: center;
     }
 
