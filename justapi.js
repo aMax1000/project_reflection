@@ -42,6 +42,29 @@ export class Pair {
 function compare(P1, P2) {
     return P1.first == P2.first && P1.second == P2.second;
 }
+function sqdistance(P1, P2) {
+    return Math.pow(P1.first - P2.first, 2) + Math.pow(P1.second - P2.second, 2);
+}
+function distance(P1, P2) {
+    return Math.sqrt(Math.pow(P1.first - P2.first, 2) + Math.pow(P1.second - P2.second, 2));
+}
+export class SingleLinkedList {
+    a;
+    next;
+    constructor(a, next = null) {
+        this.a = a;
+        this.next = next;
+    }
+    ittbool(funct) {
+        if (funct(this.a) ?? true) {
+            this.itt(funct);
+        }
+    }
+    itt(funct) {
+        funct(this.a);
+        this.itt(funct);
+    }
+}
 export class Line {
     coef;
     move;
@@ -295,6 +318,16 @@ export class Secarr {
         this.linearr.splice(index + 1, this.linearr.length - index);
         return intersect;
     }
+    sqlongestdistancesecarr(max = 0) {
+        if (this.linearr.length > 0) {
+            for (let i = 0; i < this.secup.length - 1; i++) {
+                for (let j = i + 1; j < this.secup.length; j++) {
+                    max = Math.max(max, sqdistance(new Pair(this.secup[i], this.linearr[i].funct(this.secup[i])), new Pair(this.secup[j], this.linearr[j - 1].funct(this.secup[j]))));
+                }
+            }
+        }
+        return max;
+    }
 }
 export class Fig {
     arrup;
@@ -405,6 +438,28 @@ export class Fig {
         else {
             console.log(`move 0 ERROR`);
         }
+    }
+    checkisnotinifinte() {
+        return maxsafevalue == this.intersectdown || -maxsafevalue == this.intersectup;
+    }
+    longestdistance(max = 0) {
+        max = this.arrup.sqlongestdistancesecarr(max);
+        console.log(`max:${max}`);
+        max = this.arrdown.sqlongestdistancesecarr(max);
+        console.log(`max:${max}`);
+        for (let i = 1; i < this.arrup.secup.length - 1; i++) {
+            for (let j = 1; j < this.arrdown.secup.length - 1; j++) {
+                max = Math.max(max, sqdistance(new Pair(this.arrup.secup[i], this.arrup.linearr[i].funct(this.arrup.secup[i])), new Pair(this.arrdown.secup[j], this.arrdown.linearr[j].funct(this.arrdown.secup[j]))));
+            }
+        }
+        console.log(`max:${max}`);
+        for (let i = 1; i < this.arrdown.secup.length - 1; i++) {
+            for (let j = 1; j < this.arrup.secup.length - 1; j++) {
+                max = Math.max(max, sqdistance(new Pair(this.arrdown.secup[i], this.arrdown.linearr[i].funct(this.arrdown.secup[i])), new Pair(this.arrup.secup[j], this.arrup.linearr[j].funct(this.arrup.secup[j]))));
+            }
+        }
+        console.log(`max:${max}`);
+        return Math.sqrt(max);
     }
     strprint() {
         let a = "ARRUP:\n\n";
@@ -550,9 +605,14 @@ class Point {
     }
 }
 export class ReflectCan extends Canvas {
-    pointarray = [];
-    constructor(canvas, renderscale = 1, offsetx = canvas.width / 2, offsety = canvas.height / 2) {
+    framerate = 60;
+    speedpersec = 1;
+    //createbuckets: SingleLinkedList<Point[]>;
+    //deletebuckets: SingleLinkedList<Point[]>;
+    constructor(canvas, renderscale = 1, speedpersec, framerate, offsetx = canvas.width / 2, offsety = canvas.height / 2) {
         super(canvas, renderscale, offsetx, offsety);
+        this.speedpersec = speedpersec;
+        this.framerate = framerate;
     }
 }
 console.log(`paircheck: ${compare(new Pair(-2, -2), new Pair(-2, -2))} and ${compare(new Pair(-2, -1), new Pair(-2, -2))}`);

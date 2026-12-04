@@ -24,10 +24,10 @@ function wrapper() {
         const canv = insideclone.getElementsByClassName("canv")[0];
         canvell.canvas = canv;
         const span = insideclone.getElementsByClassName("span")[0];
-        span.innerText = i;
         console.log(`figlines[i]:`);
         console.log(figlines[i]);
         canvell.fig.addlinef(figlines[i]);
+        span.innerText = `${i} maxdistance:\n${canvell.fig.longestdistance()}`;
         canvell.renderlines();
         const copy = structuredClone(canvell.fig);
         console.log(`canvell.fig:`);
