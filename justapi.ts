@@ -132,7 +132,7 @@ export class Secarr {
 
     constructor(b = false) {
         this.linearr = [];
-        this.secup = [-maxsafevalue, 10000000];
+        this.secup = [-maxsafevalue, maxsafevalue];
         this.b = b;
     }
 
@@ -143,7 +143,8 @@ export class Secarr {
             return -1;
         }
         while (i < this.linearr.length && line.coef < this.linearr[i].coef) {
-            if (line.intersectionx(this.linearr[i])! >= this.secup[i]) {
+            if (line.intersectionx(this.linearr[i])! <= this.secup[i+1]
+            && line.intersectionx(this.linearr[i])! >= this.secup[i]) {
                 return i;
             }
             i++;
@@ -158,7 +159,8 @@ export class Secarr {
             return this.linearr.length;
         }
         while (i >= 0 && line.coef < this.linearr[i].coef) {
-            if (line.intersectionx(this.linearr[i])! <= this.secup[i+1]) {
+            if (line.intersectionx(this.linearr[i])! <= this.secup[i+1]
+            && line.intersectionx(this.linearr[i])! >= this.secup[i]) {
                 return i;
             }
             i--;
@@ -173,7 +175,8 @@ export class Secarr {
             return -1;
         }
         while (i < this.linearr.length && line.coef > this.linearr[i].coef) {
-            if (line.intersectionx(this.linearr[i])! <= this.secup[i+1]) {
+            if (line.intersectionx(this.linearr[i])! <= this.secup[i+1]
+            && line.intersectionx(this.linearr[i])! >= this.secup[i]) {
                 return i;
             }
             i++;
@@ -190,7 +193,8 @@ export class Secarr {
             return this.linearr.length;
         }
         while (i >= 0 && line.coef > this.linearr[i].coef) {
-            if (line.intersectionx(this.linearr[i])! >= this.secup[i]) {
+            if (line.intersectionx(this.linearr[i])! <= this.secup[i+1]
+            && line.intersectionx(this.linearr[i])! >= this.secup[i]) {
                 return i;
             }
             i--;
