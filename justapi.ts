@@ -54,6 +54,26 @@ function compare<T1,T2>(P1: Pair<T1,T2>,P2:Pair<T1,T2>):boolean{
 }
 
 
+export class SingleLinkedList<T1>{
+    a:T1
+    next: SingleLinkedList<T1>|null
+    constructor(a:T1,next:SingleLinkedList<T1>|null=null){
+        this.a=a
+        this.next=next
+    }
+
+    ittbool(funct:(a: T1)=>boolean|undefined):void{
+        if (funct(this.a)??true){
+            this.itt(funct)
+        }
+    }
+    itt(funct:(a: T1)=>any):void{
+        funct(this.a)
+        this.itt(funct)
+    }
+}
+
+
 export class Line {
     coef: number;
     move: number;
@@ -582,7 +602,8 @@ class Point{
 }
 
 export class ReflectCan extends Canvas{
-    pointarray: Pair<Point,number>[]=[]
+    createbuckets: Point[][]=[]
+    deletebuckets: Point[][]=[];
     constructor(
         canvas: HTMLCanvasElement,
         renderscale = 1,
