@@ -31,6 +31,17 @@ export class RNG {
         return array[this.nextRange(0, array.length)];
     }
 }
+export class Pair {
+    first;
+    second;
+    constructor(a1, a2) {
+        this.first = a1;
+        this.second = a2;
+    }
+}
+function compare(P1, P2) {
+    return P1.first == P2.first && P1.second == P2.second;
+}
 export class Line {
     coef;
     move;
@@ -51,7 +62,7 @@ export class Line {
         const co = this.coef - line.coef;
         if (co) {
             const x = (-this.move + line.move) / co;
-            return [x, (x * this.coef + this.move)];
+            return new Pair(x, (x * this.coef + this.move));
         }
         else {
             console.log("ERRROR PARALELING LINES");
@@ -111,8 +122,7 @@ export class Secarr {
             return -1;
         }
         while (i < this.linearr.length && line.coef < this.linearr[i].coef) {
-            if (line.intersectionx(this.linearr[i]) >= this.secup[i]
-                && line.intersectionx(this.linearr[i]) <= this.secup[i + 1]) {
+            if (line.intersectionx(this.linearr[i]) >= this.secup[i]) {
                 return i;
             }
             i++;
@@ -128,8 +138,7 @@ export class Secarr {
             return this.linearr.length;
         }
         while (i >= 0 && line.coef < this.linearr[i].coef) {
-            if (line.intersectionx(this.linearr[i]) >= this.secup[i]
-                && line.intersectionx(this.linearr[i]) <= this.secup[i + 1]) {
+            if (line.intersectionx(this.linearr[i]) <= this.secup[i + 1]) {
                 return i;
             }
             i--;
@@ -145,8 +154,7 @@ export class Secarr {
             return -1;
         }
         while (i < this.linearr.length && line.coef > this.linearr[i].coef) {
-            if (line.intersectionx(this.linearr[i]) >= this.secup[i]
-                && line.intersectionx(this.linearr[i]) <= this.secup[i + 1]) {
+            if (line.intersectionx(this.linearr[i]) <= this.secup[i + 1]) {
                 return i;
             }
             i++;
@@ -162,8 +170,7 @@ export class Secarr {
             return this.linearr.length;
         }
         while (i >= 0 && line.coef > this.linearr[i].coef) {
-            if (line.intersectionx(this.linearr[i]) >= this.secup[i]
-                && line.intersectionx(this.linearr[i]) <= this.secup[i + 1]) {
+            if (line.intersectionx(this.linearr[i]) >= this.secup[i]) {
                 return i;
             }
             i--;
@@ -172,35 +179,35 @@ export class Secarr {
     }
     linecrossing(line) {
         if (this.linearr.length == 0) {
-            return [-1, 0];
+            return new Pair(-1, 0);
         }
         let p1;
         let p2;
         if (this.b) {
             p1 = this.findcrossalt(line);
             if (p1 == -2) {
-                return [-2, -2];
+                return new Pair(-2, -2);
             }
             p2 = this.findcrossrev(line);
             if (p2 == -2) {
-                return [-2, -2];
+                return new Pair(-2, -2);
             }
         }
         else {
             p1 = this.findcross(line);
             console.log(`1p1:${p1}`);
             if (p1 == -2) {
-                return [-2, -2];
+                return new Pair(-2, -2);
             }
             p2 = this.findcrossrevalt(line);
             if (p2 == -2) {
-                return [-2, -2];
+                return new Pair(-2, -2);
             }
         }
         if (p2 - p1 < 1) {
             console.log("ERROR p1-p2");
         }
-        return [p1, p2];
+        return new Pair(p1, p2);
     }
     strprint() {
         let a = `sec:${this.secup[0]}\n\n`;
@@ -306,11 +313,11 @@ export class Fig {
         }*/
     }
     spicingup(coordpair, line) {
-        if (coordpair[0] == -2 && coordpair[1] == -2) {
+        if (compare(coordpair, new Pair(-2, -2))) {
             return;
         }
-        const p1 = coordpair[0];
-        const p2 = coordpair[1];
+        const p1 = coordpair.first;
+        const p2 = coordpair.second;
         const counter = p2 - p1 - 1;
         if (counter < 0) {
             console.log("something went very wrong in linefinder");
@@ -351,11 +358,11 @@ export class Fig {
         }
     }
     spicingdown(coordpair, line) {
-        if (coordpair[0] == -2 && coordpair[1] == -2) {
+        if (compare(coordpair, new Pair(-2, -2))) {
             return;
         }
-        const p1 = coordpair[0];
-        const p2 = coordpair[1];
+        const p1 = coordpair.first;
+        const p2 = coordpair.second;
         const counter = p2 - p1 - 1;
         let inter1;
         let inter2;
@@ -409,12 +416,12 @@ export class Canvas {
     renderscale;
     offsety;
     offsetx;
-    constructor(canvas, renderscale = 1, fig = new Fig(), offsetx = canvas.width / 2, offsety = canvas.height / 2) {
+    constructor(canvas, renderscale = 1, offsetx = canvas.width / 2, offsety = canvas.height / 2) {
         this.canvas = canvas;
         this.renderscale = renderscale;
         this.offsetx = offsetx;
         this.offsety = offsety;
-        this.fig = fig;
+        this.fig = new Fig();
     }
     drawline(line, lim1, lim2) {
         const ctx = this.canvas.getContext("2d");
@@ -524,5 +531,23 @@ export class Canvas {
             currenti += step;
         }
         context.putImageData(imageData, 0, 0);
+    }
+}
+class Point {
+    ax;
+    ay;
+    minangle;
+    maxangle;
+    constructor(ax, ay, minangle = undefined, maxangle = undefined) {
+        this.ax = ax;
+        this.ay = ay;
+        this.minangle = minangle;
+        this.maxangle = maxangle;
+    }
+}
+export class ReflectCan extends Canvas {
+    pointarray = [];
+    constructor(canvas, renderscale = 1, offsetx = canvas.width / 2, offsety = canvas.height / 2) {
+        super(canvas, renderscale, offsetx, offsety);
     }
 }

@@ -39,14 +39,15 @@ export class RNG {
     }
 }
 
-export type Pair<T1, T2> = {
+export class Pair<T1, T2> {
     first: T1;
     second: T2;
-    constructor<T1,T2>(a1:T1,a2:T2){
-        this.first=a1;
-        this.
+
+    constructor(a1: T1, a2: T2) {
+        this.first = a1;
+        this.second = a2;
     }
-};
+}
 
 function compare<T1,T2>(P1: Pair<T1,T2>,P2:Pair<T1,T2>):boolean{
     return P1.first==P2.first&&P1.second==P2.second
@@ -74,11 +75,11 @@ export class Line {
         return (x * this.coef + this.move) < y;
     }
 
-    intersection(line: Line): [number, number] | undefined {
+    intersection(line: Line): Pair<Number,Number> | undefined {
         const co = this.coef - line.coef;
         if (co) {
             const x = (-this.move + line.move) / co;
-            return [x, (x * this.coef + this.move)];
+            return new Pair(x, (x * this.coef + this.move));
         } else {
             console.log("ERRROR PARALELING LINES");
             return undefined;
@@ -199,24 +200,24 @@ export class Secarr {
 
     linecrossing(line: Line): Pair<number, number> {
         if (this.linearr.length == 0) {
-            return [-1, 0];
+            return new Pair(-1,0);
         }
         let p1: number;
         let p2: number;
         if (this.b) {
             p1 = this.findcrossalt(line);
-            if (p1 == -2) { return (-2, -2); }
+            if (p1 == -2) { return new Pair(-2, -2); }
             p2 = this.findcrossrev(line);
-            if (p2 == -2) { return (-2, -2); }
+            if (p2 == -2) { return new Pair(-2, -2); }
         } else {
             p1 = this.findcross(line);
             console.log(`1p1:${p1}`);
-            if (p1 == -2) { return [-2, -2]; }
+            if (p1 == -2) { return new Pair(-2, -2); }
             p2 = this.findcrossrevalt(line);
-            if (p2 == -2) { return [-2, -2]; }
+            if (p2 == -2) { return new Pair(-2, -2); }
         }
         if (p2 - p1 < 1) { console.log("ERROR p1-p2"); }
-        return [p1, p2];
+        return new Pair(p1, p2);
     }
 
     strprint(): string {
@@ -329,10 +330,10 @@ export class Fig {
         }*/
     }
 
-    spicingup(coordpair: [number, number], line: Line): void {
-        if (coordpair[0] == -2 && coordpair[1] == -2) { return; }
-        const p1 = coordpair[0];
-        const p2 = coordpair[1];
+    spicingup(coordpair: Pair<number,number>, line: Line): void {
+        if (compare(coordpair,new Pair(-2,-2))) { return; }
+        const p1 = coordpair.first;
+        const p2 = coordpair.second;
         const counter = p2 - p1 - 1;
         if (counter < 0) { console.log("something went very wrong in linefinder"); }
         let inter1: number | undefined;
@@ -369,10 +370,10 @@ export class Fig {
         }
     }
 
-    spicingdown(coordpair: [number, number], line: Line): void {
-        if (coordpair[0] == -2 && coordpair[1] == -2) { return; }
-        const p1 = coordpair[0];
-        const p2 = coordpair[1];
+    spicingdown(coordpair: Pair<number,number>, line: Line): void {
+        if (compare(coordpair,new Pair(-2,-2))) { return; }
+        const p1 = coordpair.first;
+        const p2 = coordpair.second;
         const counter = p2 - p1 - 1;
         let inter1: number | undefined;
         let inter2: number | undefined;

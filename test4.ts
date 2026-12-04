@@ -21,7 +21,7 @@ function wrapper(): void {
         figlines.push(new Line(getRandomArbitrary(-10, 10), getRandomArbitrary(-10, 10)));
         const clone = template.content.cloneNode(true) as DocumentFragment;
         const insideclone = clone.children[0] as HTMLElement;
-        console.log(insideclone);
+        console.log(insideclone); 
         const canv = insideclone.getElementsByClassName("canv")[0] as HTMLCanvasElement;
         canvell.canvas = canv;
         const span = insideclone.getElementsByClassName("span")[0] as HTMLElement;
