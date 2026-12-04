@@ -434,6 +434,10 @@ export class Fig {
         }
     }
 
+    longestdistance():number{
+        for(let i=0;i<this.arrup;i++)
+    }
+
     strprint(): string {
         let a = "ARRUP:\n\n";
         a += this.arrup.strprint();
@@ -602,16 +606,23 @@ class Point{
 }
 
 export class ReflectCan extends Canvas{
-    createbuckets: Point[][]=[]
-    deletebuckets: Point[][]=[];
+    framerate:number=60
+    speedpersec:number=1
+    createbuckets: SingleLinkedList<Point[]>;
+    deletebuckets: SingleLinkedList<Point[]>;
     constructor(
         canvas: HTMLCanvasElement,
         renderscale = 1,
+        speedpersec:1,
+        framerate:60,
         offsetx = canvas.width / 2,
         offsety = canvas.height / 2,
     ) {
         super(canvas,renderscale,offsetx,offsety)
+        this.speedpersec=speedpersec
+        this.framerate=framerate
     }
+
 
 }
 
