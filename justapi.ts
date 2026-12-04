@@ -75,7 +75,7 @@ export class Line {
         return (x * this.coef + this.move) < y;
     }
 
-    intersection(line: Line): Pair<Number,Number> | undefined {
+    intersection(line: Line): Pair<number,number> | undefined {
         const co = this.coef - line.coef;
         if (co) {
             const x = (-this.move + line.move) / co;
@@ -562,14 +562,14 @@ export class Canvas {
     }
 }
 class Point{
-    ax: Number;
-    ay: Number;
-    minangle: Number| undefined;
-    maxangle: Number| undefined;
-    constructor(ax:Number,
-        ay:Number, 
-        minangle: Number| undefined=undefined,
-        maxangle: Number| undefined=undefined){
+    ax: number;
+    ay: number;
+    minangle: number| undefined;
+    maxangle: number| undefined;
+    constructor(ax:number,
+        ay:number, 
+        minangle: number| undefined=undefined,
+        maxangle: number| undefined=undefined){
         this.ax=ax
         this.ay=ay;
         this.minangle=minangle;
@@ -578,7 +578,7 @@ class Point{
 }
 
 export class ReflectCan extends Canvas{
-    pointarray: Pair<Point,Number>[]=[]
+    pointarray: Pair<Point,number>[]=[]
     constructor(
         canvas: HTMLCanvasElement,
         renderscale = 1,
@@ -589,3 +589,5 @@ export class ReflectCan extends Canvas{
     }
 
 }
+
+console.log(`paircheck: ${compare(new Pair(-2,-2),new Pair(-2,-2))} and ${compare(new Pair(-2,-1),new Pair(-2,-2))}`)

@@ -551,3 +551,4 @@ export class ReflectCan extends Canvas {
         super(canvas, renderscale, offsetx, offsety);
     }
 }
+console.log(`paircheck: ${compare(new Pair(-2, -2), new Pair(-2, -2))} and ${compare(new Pair(-2, -1), new Pair(-2, -2))}`);
