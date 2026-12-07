@@ -78,7 +78,76 @@ export class SingleLinkedList<T1>{
         funct(this.a)
         this.itt(funct)
     }
+    init(itt: number):void{
+        this.next=new SingleLinkedList(undefined as unknown as T1);
+        this.next.init(itt-1) 
+    }
+    push_back(a: T1):void{
+        if (this.next==null){
+            this.next=new SingleLinkedList(a)
+        }else{
+            this.next.push_back(a)
+        }
+    }
+    push_front(a: T1):void{
+        const oldnode=new SingleLinkedList(a)
+        oldnode.a=this.a
+        oldnode.next=this.next
+        this.a=a
+        this.next=oldnode
+    }
 }
+
+export class CircularBuffer<T> {
+    data:T[] = [];
+    tail = 0;
+    size = 0;
+    constructor(a: number|T[]) {
+        if (Array.isArray(a)) {
+            this.data = structuredClone(a);
+        } else {
+            this.data = new Array<T>(Math.floor(a));
+        }
+    }
+    push_update(value: T): void {
+        if(this.size<this.data.length){
+            this.size++;
+            for(let i=this.size;i>this.tail;i--){
+                this.data[i]=this.data[i+1]
+            }
+        }
+        this.push_noupdate(value);
+    }
+   push_noupdate(value: T): void {
+        if(this.size>0){
+            this.tail = (this.tail + 1) % this.data.length;
+            this.data[this.tail] = value;
+        }
+    }
+
+    atg (i: number): T {
+        return this.data[(this.tail +1 + i) % this.data.length];
+    }
+    ats(i: number, value: T): void {
+        this.data[(this.tail +1 + i) % this.data.length] = value;
+    }
+    getindex(i: number): number {
+        return (this.tail +1 + i) % this.data.length;
+    }
+    getend(): T {
+        return this.data[this.tail];
+    }
+    setend(value: T): void {
+        this.data[this.tail] = value;
+    }
+    get_size(): number {
+        return this.size;
+    }
+    getarr() {
+        return this.data;
+    }
+};
+
 
 
 export class Line {
@@ -637,12 +706,12 @@ export class Canvas {
 class Point{
     ax: number;
     ay: number;
-    minangle: number| undefined;
-    maxangle: number| undefined;
+    minangle: Line;
+    maxangle: Line;
     constructor(ax:number,
         ay:number, 
-        minangle: number| undefined=undefined,
-        maxangle: number| undefined=undefined){
+        minangle: Line=undefined as unknown as Line,
+        maxangle: Line=undefined as unknown as Line){
         this.ax=ax
         this.ay=ay;
         this.minangle=minangle;
@@ -653,13 +722,14 @@ class Point{
 export class ReflectCan extends Canvas{
     framerate:number=60
     speedpersec:number=1
-    //createbuckets: SingleLinkedList<Point[]>;
-    //deletebuckets: SingleLinkedList<Point[]>;
+    createbuckets: CircularBuffer<Point[]>=undefined as unknown as CircularBuffer<Point[]>;
+    deletebuckets: CircularBuffer<Point[]>=undefined as unknown as CircularBuffer<Point[]>;
+    
     constructor(
         canvas: HTMLCanvasElement,
         renderscale = 1,
-        speedpersec:1,
-        framerate:60,
+        speedpersec=1,
+        framerate=60,
         offsetx = canvas.width / 2,
         offsety = canvas.height / 2,
     ) {
@@ -668,7 +738,88 @@ export class ReflectCan extends Canvas{
         this.framerate=framerate
     }
     compile():void{
-        this.fig.longestdistance()
+        this.deletebuckets
+        =new CircularBuffer<Point[]>(
+            this.fig.longestdistance()*
+            this.framerate/this.speedpersec
+        )
+        this.createbuckets
+        =new CircularBuffer<Point[]>(
+            this.fig.longestdistance()*
+            this.framerate/this.speedpersec
+        )
+    } 
+    pushreflections(a:Point):void{
+        if(a.maxangle==undefined||a.minangle==undefined){
+            console.log("error")
+        }
+
+        //wokr both if inside
+        if(a.ax<this.fig.intersectdown){
+            let uppair:Pair<number,number>=new Pair(this.fig.arrup.linearr.length,this.fig.arrup.linearr.length);
+            let downpair:Pair<number,number>=new Pair(this.fig.arrdown.linearr.length,this.fig.arrdown.linearr.length);
+            if(a.maxangle.funct(this.fig.intersectdown)>0){
+                uppair.first=this.fig.arrup.findcrossrev(a.maxangle)+1;
+                if(uppair.first==-1){
+                    console.log("possibly error")
+                }
+            }else{
+                downpair.first=-this.fig.arrdown.findcrossrevalt(a.maxangle)-1;
+                if(downpair.first==1){
+                    console.log("possibly error")
+                }
+            }
+
+            if(a.minangle.funct(this.fig.intersectdown)>0){
+                uppair.second=this.fig.arrup.findcrossrev(a.minangle)+1;
+                if(uppair.second==-1){
+                    console.log("possibly error")
+                }
+            }else{
+                downpair.second=-this.fig.arrdown.findcrossrevalt(a.minangle)-1;
+                if(downpair.second==1){
+                    console.log("possibly error")
+                }
+            }
+
+            //spetial cases
+
+            for(let i=uppair.first+1;i<uppair.second;i++){
+                this.createbuckets
+            }
+
+            //spetial cases
+
+            for(let i=downpair.first+1;i<downpair.second;i++){
+                this.createbuckets
+            }
+
+        }
+
+
+        if(a.ax>this.fig.intersectup){
+            if(a.maxangle.funct(this.fig.intersectup)>0){
+                this.fig.arrup.findcrossalt(a.maxangle);
+            }else{
+                this.fig.arrdown.findcross(a.maxangle);
+            }
+
+            if(a.minangle.funct(this.fig.intersectup)>0){
+                this.fig.arrup.findcrossalt(a.minangle);
+            }else{
+                this.fig.arrdown.findcross(a.minangle);
+            }
+        }
+        
     }
 
+    tick():void{
+        let zeroindex=this.createbuckets.getindex(0);
+        for(let a of this.createbuckets.data[zeroindex]){
+            this.pushreflections(a)
+        }
+        this.deletebuckets.push_noupdate(this.createbuckets.atg(0))
+        this.createbuckets.push_noupdate([])
+
+    }
 }
