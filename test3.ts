@@ -1,4 +1,4 @@
-import { Canvas, Fig, Line } from "./justapi.ts";
+import { Canvas, Fig, Line } from "./justapi.js";
 
 declare const test1: HTMLCanvasElement;
 const canva = document.getElementById("test1") as HTMLCanvasElement;

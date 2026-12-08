@@ -224,7 +224,11 @@ export class Line {
         return new Line(-this.coef, this.move);
     }
 
-
+    perpendicular(point: Pair<number,number>): Line {
+        const newcoef = -1 / this.coef;
+        const newmove = point.second - newcoef * point.first;
+        return new Line(newcoef, newmove);
+    }
 }
 
 export class Secarr {
@@ -251,7 +255,7 @@ export class Secarr {
             }
             i++;
         }
-        return -2;
+        return -1;
     }
 
     findcrossrev(line: Line): number {
@@ -267,7 +271,7 @@ export class Secarr {
             }
             i--;
         }
-        return -2;
+        return this.linearr.length;
     }
 
     findcrossalt(line: Line): number {
@@ -283,7 +287,7 @@ export class Secarr {
             }
             i++;
         }
-        return -2;
+        return -1;
     }
 
     findcrossrevalt(line: Line): number {
@@ -301,7 +305,7 @@ export class Secarr {
             }
             i--;
         }
-        return -2;
+        return this.linearr.length;
     }
 
     linecrossing(line: Line): Pair<number, number> {
@@ -312,16 +316,17 @@ export class Secarr {
         let p2: number;
         if (this.b) {
             p1 = this.findcrossalt(line);
-            if (p1 == -2) { return new Pair(-2, -2); }
+            if (p1 == -2) {console.log(`1p1:${p1}`); return new Pair(-2, -2); }
             p2 = this.findcrossrev(line);
-            if (p2 == -2) { return new Pair(-2, -2); }
+            if (p2 == -2) {console.log(`1p1,p2:${p1} ${p2}`); return new Pair(-2, -2); }
         } else {
             p1 = this.findcross(line);
-            console.log(`1p1:${p1}`);
-            if (p1 == -2) { return new Pair(-2, -2); }
+            
+            if (p1 == -2) {console.log(`2p1:${p1}`); return new Pair(-2, -2); }
             p2 = this.findcrossrevalt(line);
-            if (p2 == -2) { return new Pair(-2, -2); }
+            if (p2 == -2) {console.log(`2p1,p2:${p1} ${p2}`); return new Pair(-2, -2); }
         }
+        console.log(`p1,p2:${p1} ${p2}`)
         if (p2 - p1 < 1) { console.log("ERROR p1-p2"); }
         return new Pair(p1, p2);
     }
@@ -677,13 +682,13 @@ export class Canvas {
                 ittdown++;
             }
             if (this.fig.arrup.linearr.length != 0) {
-                endj = Math.min(this.canvas.width, parseInt(this.fig.arrup.linearr[ittup].funct(currenti) * this.renderscale as unknown as string) + this.offsetx);
+                endj = Math.min(this.canvas.width, Math.floor(this.fig.arrup.linearr[ittup].funct(currenti) * this.renderscale) + this.offsetx);
             } else {
                 endj = this.canvas.width;
             }
 
             if (this.fig.arrdown.linearr.length != 0) {
-                startj = Math.max(0, parseInt(this.fig.arrdown.linearr[ittdown].funct(currenti) * this.renderscale as unknown as string) + this.offsetx);
+                startj = Math.max(0, Math.floor(this.fig.arrdown.linearr[ittdown].funct(currenti) * this.renderscale) + this.offsetx);
             } else {
                 startj = 0;
             }
@@ -829,9 +834,9 @@ export class ReflectCan extends Canvas{
                     break firstpart;
                 }
                 if(uppair.first==uppair.second){
-                    this.createbuckets.atg().push(
+                    /*this.createbuckets.atg().push(
                         new Point()
-                    )
+                    )*/
                     break firstpart;
                 }else{
                     this.createbuckets
@@ -860,13 +865,13 @@ export class ReflectCan extends Canvas{
                 }
             }
             if(uppair.first!=this.fig.arrup.linearr.length && uppair.second!=this.fig.arrup.linearr.length){
-                break firstpart;
+                //break firstpart;
             }
             if(uppair.first==uppair.second){
-                this.createbuckets.atg().push(
+                /*this.createbuckets.atg().push(
                     new Point()
-                )
-                break firstpart;
+                )*/
+                //break firstpart;
             }else{
                 this.createbuckets
                 if(uppair.second!=this.fig.arrup.linearr.length){

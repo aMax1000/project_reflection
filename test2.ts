@@ -1,4 +1,4 @@
-import { Line, Secarr } from "./justapi.ts";
+import { Line, Secarr } from "./justapi.js";
 
 var e = new Secarr();
 // @ts-expect-error Secarr has no addline; the call is kept from the original test

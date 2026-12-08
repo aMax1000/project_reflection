@@ -64,13 +64,86 @@ export class SingleLinkedList {
         funct(this.a);
         this.itt(funct);
     }
+    init(itt) {
+        this.next = new SingleLinkedList(undefined);
+        this.next.init(itt - 1);
+    }
+    push_back(a) {
+        if (this.next == null) {
+            this.next = new SingleLinkedList(a);
+        }
+        else {
+            this.next.push_back(a);
+        }
+    }
+    push_front(a) {
+        const oldnode = new SingleLinkedList(a);
+        oldnode.a = this.a;
+        oldnode.next = this.next;
+        this.a = a;
+        this.next = oldnode;
+    }
 }
+export class CircularBuffer {
+    data = [];
+    tail = 0;
+    size = 0;
+    constructor(a) {
+        if (Array.isArray(a)) {
+            this.data = structuredClone(a);
+        }
+        else {
+            this.data = new Array(Math.floor(a));
+        }
+    }
+    push_update(value) {
+        if (this.size < this.data.length) {
+            this.size++;
+            for (let i = this.size; i > this.tail; i--) {
+                this.data[i] = this.data[i + 1];
+            }
+        }
+        this.push_noupdate(value);
+    }
+    push_noupdate(value) {
+        if (this.size > 0) {
+            this.tail = (this.tail + 1) % this.data.length;
+            this.data[this.tail] = value;
+        }
+    }
+    atg(i) {
+        return this.data[(this.tail + 1 + i) % this.data.length];
+    }
+    ats(i, value) {
+        this.data[(this.tail + 1 + i) % this.data.length] = value;
+    }
+    getindex(i) {
+        return (this.tail + 1 + i) % this.data.length;
+    }
+    getend() {
+        return this.data[this.tail];
+    }
+    setend(value) {
+        this.data[this.tail] = value;
+    }
+    get_size() {
+        return this.size;
+    }
+    getarr() {
+        return this.data;
+    }
+}
+;
 export class Line {
     coef;
     move;
     constructor(coef, move) {
         this.coef = coef;
         this.move = move;
+    }
+    create(point1, point2) {
+        this.coef = (point2.second - point1.second) / (point2.first - point1.first);
+        this.move = point1.second - this.coef * point1.first;
     }
     funct(x) {
         return this.coef * x + this.move;
@@ -126,6 +199,11 @@ export class Line {
     yfilp() {
         return new Line(-this.coef, this.move);
     }
+    perpendicular(point) {
+        const newcoef = -1 / this.coef;
+        const newmove = point.second - newcoef * point.first;
+        return new Line(newcoef, newmove);
+    }
 }
 export class Secarr {
     linearr;
@@ -151,7 +229,7 @@ export class Secarr {
             }
             i++;
         }
-        return -2;
+        return -1;
     }
     findcrossrev(line) {
         let i = this.linearr.length - 1;
@@ -168,7 +246,7 @@ export class Secarr {
             }
             i--;
         }
-        return -2;
+        return this.linearr.length;
     }
     findcrossalt(line) {
         let i = 0;
@@ -185,7 +263,7 @@ export class Secarr {
             }
             i++;
         }
-        return -2;
+        return -1;
     }
     findcrossrevalt(line) {
         let i = this.linearr.length - 1;
@@ -202,7 +280,7 @@ export class Secarr {
             }
             i--;
         }
-        return -2;
+        return this.linearr.length;
     }
     linecrossing(line) {
         if (this.linearr.length == 0) {
@@ -213,24 +291,28 @@ export class Secarr {
         if (this.b) {
             p1 = this.findcrossalt(line);
             if (p1 == -2) {
+                console.log(`1p1:${p1}`);
                 return new Pair(-2, -2);
             }
             p2 = this.findcrossrev(line);
             if (p2 == -2) {
+                console.log(`1p1,p2:${p1} ${p2}`);
                 return new Pair(-2, -2);
             }
         }
         else {
             p1 = this.findcross(line);
-            console.log(`1p1:${p1}`);
             if (p1 == -2) {
+                console.log(`2p1:${p1}`);
                 return new Pair(-2, -2);
             }
             p2 = this.findcrossrevalt(line);
             if (p2 == -2) {
+                console.log(`2p1,p2:${p1} ${p2}`);
                 return new Pair(-2, -2);
             }
         }
+        console.log(`p1,p2:${p1} ${p2}`);
         if (p2 - p1 < 1) {
             console.log("ERROR p1-p2");
         }
@@ -559,13 +641,13 @@ export class Canvas {
                 ittdown++;
             }
             if (this.fig.arrup.linearr.length != 0) {
-                endj = Math.min(this.canvas.width, parseInt(this.fig.arrup.linearr[ittup].funct(currenti) * this.renderscale) + this.offsetx);
+                endj = Math.min(this.canvas.width, Math.floor(this.fig.arrup.linearr[ittup].funct(currenti) * this.renderscale) + this.offsetx);
             }
             else {
                 endj = this.canvas.width;
             }
             if (this.fig.arrdown.linearr.length != 0) {
-                startj = Math.max(0, parseInt(this.fig.arrdown.linearr[ittdown].funct(currenti) * this.renderscale) + this.offsetx);
+                startj = Math.max(0, Math.floor(this.fig.arrdown.linearr[ittdown].funct(currenti) * this.renderscale) + this.offsetx);
             }
             else {
                 startj = 0;
@@ -607,12 +689,148 @@ class Point {
 export class ReflectCan extends Canvas {
     framerate = 60;
     speedpersec = 1;
-    //createbuckets: SingleLinkedList<Point[]>;
-    //deletebuckets: SingleLinkedList<Point[]>;
-    constructor(canvas, renderscale = 1, speedpersec, framerate, offsetx = canvas.width / 2, offsety = canvas.height / 2) {
+    createbuckets = undefined;
+    deletebuckets = undefined;
+    constructor(canvas, renderscale = 1, speedpersec = 1, framerate = 60, offsetx = canvas.width / 2, offsety = canvas.height / 2) {
         super(canvas, renderscale, offsetx, offsety);
         this.speedpersec = speedpersec;
         this.framerate = framerate;
     }
+    addincreatebuckets(a, index, whatarr, point1 = null, point2 = null) {
+        let limit = undefined;
+        let line = undefined;
+        if (whatarr) {
+            //whatarr is true as this.b, so downarr
+            limit = new Pair(this.fig.arrdown.secup[index], this.fig.arrdown.secup[index + 1]);
+            line = this.fig.arrdown.linearr[index];
+        }
+        else {
+            limit = new Pair(this.fig.arrup.secup[index], this.fig.arrup.secup[index + 1]);
+            line = this.fig.arrup.linearr[index];
+        }
+        if (point1 == null) {
+            point1 = new Pair(limit.first, line.funct(limit.first));
+        }
+        if (point2 == null) {
+            point2 = new Pair(limit.second, line.funct(limit.second));
+        }
+        if (whatarr) {
+        }
+        else {
+        }
+    }
+    compile() {
+        this.deletebuckets
+            = new CircularBuffer(this.fig.longestdistance() *
+                this.framerate / this.speedpersec);
+        this.createbuckets
+            = new CircularBuffer(this.fig.longestdistance() *
+                this.framerate / this.speedpersec);
+    }
+    pushreflections(a) {
+        if (a.maxangle == undefined || a.minangle == undefined) {
+            console.log("error");
+        }
+        //wokr both if inside
+        if (a.ax > this.fig.intersectup) {
+            let uppair = new Pair(this.fig.arrup.linearr.length, this.fig.arrup.linearr.length);
+            let downpair = new Pair(this.fig.arrdown.linearr.length, this.fig.arrdown.linearr.length);
+            if (a.maxangle.funct(this.fig.intersectdown) > 0) {
+                uppair.first = this.fig.arrup.findcrossrev(a.maxangle);
+                if (uppair.first == -2) {
+                    console.log("possibly error");
+                }
+            }
+            else {
+                downpair.first = -this.fig.arrdown.findcrossrevalt(a.maxangle);
+                if (downpair.first == -2) {
+                    console.log("possibly error");
+                }
+            }
+            if (a.minangle.funct(this.fig.intersectdown) > 0) {
+                uppair.second = this.fig.arrup.findcrossrev(a.minangle);
+                if (uppair.second == -2) {
+                    console.log("possibly error");
+                }
+            }
+            else {
+                downpair.second = -this.fig.arrdown.findcrossrevalt(a.minangle);
+                if (downpair.second == -2) {
+                    console.log("possibly error");
+                }
+            }
+            firstpart: {
+                if (uppair.first != this.fig.arrup.linearr.length && uppair.second != this.fig.arrup.linearr.length) {
+                    break firstpart;
+                }
+                if (uppair.first == uppair.second) {
+                    /*this.createbuckets.atg().push(
+                        new Point()
+                    )*/
+                    break firstpart;
+                }
+                else {
+                    this.createbuckets;
+                    if (uppair.second != this.fig.arrup.linearr.length) {
+                        this.createbuckets;
+                    }
+                }
+                for (let i = uppair.first + 1; i < uppair.second; i++) {
+                    this.createbuckets;
+                }
+            }
+            if (a.minangle.funct(this.fig.intersectdown) > 0) {
+                uppair.second = this.fig.arrup.findcrossrev(a.minangle);
+                if (uppair.second == -2) {
+                    console.log("possibly error");
+                }
+            }
+            else {
+                downpair.second = -this.fig.arrdown.findcrossrevalt(a.minangle);
+                if (downpair.second == -2) {
+                    console.log("possibly error");
+                }
+            }
+            if (uppair.first != this.fig.arrup.linearr.length && uppair.second != this.fig.arrup.linearr.length) {
+                //break firstpart;
+            }
+            if (uppair.first == uppair.second) {
+                /*this.createbuckets.atg().push(
+                    new Point()
+                )*/
+                //break firstpart;
+            }
+            else {
+                this.createbuckets;
+                if (uppair.second != this.fig.arrup.linearr.length) {
+                    this.createbuckets;
+                }
+            }
+            for (let i = downpair.first + 1; i < downpair.second; i++) {
+                this.createbuckets;
+            }
+        }
+        if (a.ax < this.fig.intersectdown) {
+            if (a.maxangle.funct(this.fig.intersectup) > 0) {
+                this.fig.arrup.findcrossalt(a.maxangle);
+            }
+            else {
+                this.fig.arrdown.findcross(a.maxangle);
+            }
+            if (a.minangle.funct(this.fig.intersectup) > 0) {
+                this.fig.arrup.findcrossalt(a.minangle);
+            }
+            else {
+                this.fig.arrdown.findcross(a.minangle);
+            }
+        }
+    }
+    tick() {
+        let zeroindex = this.createbuckets.getindex(0);
+        for (let a of this.createbuckets.data[zeroindex]) {
+            this.pushreflections(a);
+        }
+        this.deletebuckets.push_noupdate(this.createbuckets.atg(0));
+        this.createbuckets.push_noupdate([]);
+    }
 }
-console.log(`paircheck: ${compare(new Pair(-2, -2), new Pair(-2, -2))} and ${compare(new Pair(-2, -1), new Pair(-2, -2))}`);

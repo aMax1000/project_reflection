@@ -1,4 +1,4 @@
-import { Canvas, Line, getRandomArbitrary } from "./justapi.ts";
+import { Canvas, Line, getRandomArbitrary } from "./justapi.js";
 
 const rand = document.getElementsByName("rand")[0] as HTMLInputElement;
 console.log(rand);
