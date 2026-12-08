@@ -216,11 +216,19 @@ export class Secarr {
     }
     findcross(line) {
         let i = 0;
-        if (line.coef > this.linearr[i].coef) {
-            return -1;
+        if (this.secup[0] == -maxsafevalue) {
+            if (line.coef > this.linearr[i].coef) {
+                return -1;
+            }
+            if (line.coef == this.linearr[i].coef && line.move < this.linearr[i].move) {
+                return -1;
+            }
         }
-        if (line.coef == this.linearr[i].coef && line.move < this.linearr[i].move) {
-            return -1;
+        else {
+            if (line.funct(this.secup[0]) <=
+                this.linearr[0].funct(this.secup[0])) {
+                return -1;
+            }
         }
         while (i < this.linearr.length && line.coef < this.linearr[i].coef) {
             if (line.intersectionx(this.linearr[i]) <= this.secup[i + 1]
@@ -229,15 +237,23 @@ export class Secarr {
             }
             i++;
         }
-        return -1;
+        return -2;
     }
     findcrossrev(line) {
         let i = this.linearr.length - 1;
-        if (line.coef > this.linearr[i].coef) {
-            return this.linearr.length;
+        if (this.secup[this.secup.length - 1] == maxsafevalue) {
+            if (line.coef > this.linearr[i].coef) {
+                return this.linearr.length;
+            }
+            if (line.coef == this.linearr[i].coef && line.move < this.linearr[i].move) {
+                return this.linearr.length;
+            }
         }
-        if (line.coef == this.linearr[i].coef && line.move < this.linearr[i].move) {
-            return this.linearr.length;
+        else {
+            if (line.funct(this.secup[this.secup.length - 1]) >=
+                this.linearr[this.linearr.length - 1].funct(this.secup[this.secup.length - 1])) {
+                return this.linearr.length;
+            }
         }
         while (i >= 0 && line.coef < this.linearr[i].coef) {
             if (line.intersectionx(this.linearr[i]) <= this.secup[i + 1]
@@ -246,15 +262,23 @@ export class Secarr {
             }
             i--;
         }
-        return this.linearr.length;
+        return -2;
     }
     findcrossalt(line) {
         let i = 0;
-        if (line.coef < this.linearr[i].coef) {
-            return -1;
+        if (this.secup[0] == -maxsafevalue) {
+            if (line.coef < this.linearr[i].coef) {
+                return -1;
+            }
+            if (line.coef == this.linearr[i].coef && line.move > this.linearr[i].move) {
+                return -1;
+            }
         }
-        if (line.coef == this.linearr[i].coef && line.move > this.linearr[i].move) {
-            return -1;
+        else {
+            if (line.funct(this.secup[0]) >=
+                this.linearr[0].funct(this.secup[0])) {
+                return -1;
+            }
         }
         while (i < this.linearr.length && line.coef > this.linearr[i].coef) {
             if (line.intersectionx(this.linearr[i]) <= this.secup[i + 1]
@@ -263,15 +287,26 @@ export class Secarr {
             }
             i++;
         }
-        return -1;
+        return -2;
     }
     findcrossrevalt(line) {
         let i = this.linearr.length - 1;
-        if (line.coef < this.linearr[i].coef) {
-            return this.linearr.length;
+        if (this.secup[this.secup.length - 1] == maxsafevalue) {
+            if (line.coef < this.linearr[i].coef) {
+                return this.linearr.length;
+            }
+            if (line.coef == this.linearr[i].coef && line.move > this.linearr[i].move) {
+                return this.linearr.length;
+            }
         }
-        if (line.coef == this.linearr[i].coef && line.move > this.linearr[i].move) {
-            return this.linearr.length;
+        else {
+            console.log("findcrossrevalt");
+            console.log(line.funct(this.secup[this.secup.length - 1]));
+            console.log(this.linearr[this.linearr.length - 1].funct(this.secup[this.secup.length - 1]));
+            if (line.funct(this.secup[this.secup.length - 1]) <=
+                this.linearr[this.linearr.length - 1].funct(this.secup[this.secup.length - 1])) {
+                return this.linearr.length;
+            }
         }
         while (i >= 0 && line.coef > this.linearr[i].coef) {
             if (line.intersectionx(this.linearr[i]) <= this.secup[i + 1]
@@ -280,7 +315,7 @@ export class Secarr {
             }
             i--;
         }
-        return this.linearr.length;
+        return -2;
     }
     linecrossing(line) {
         if (this.linearr.length == 0) {
