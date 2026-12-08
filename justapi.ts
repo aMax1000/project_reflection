@@ -158,6 +158,10 @@ export class Line {
         this.coef = coef;
         this.move = move;
     }
+    create(point1: Pair<number,number>, point2: Pair<number,number>):void{
+        this.coef = (point2.second - point1.second) / (point2.first - point1.first);
+        this.move = point1.second - this.coef * point1.first;
+    }
 
     funct(x: number): number {
         return this.coef * x + this.move;
@@ -219,6 +223,8 @@ export class Line {
     yfilp(): Line {
         return new Line(-this.coef, this.move);
     }
+
+
 }
 
 export class Secarr {
@@ -719,6 +725,8 @@ class Point{
     }
 }
 
+
+
 export class ReflectCan extends Canvas{
     framerate:number=60
     speedpersec:number=1
@@ -737,6 +745,39 @@ export class ReflectCan extends Canvas{
         this.speedpersec=speedpersec
         this.framerate=framerate
     }
+
+    addincreatebuckets(a:Point,
+                        index:number,
+                        whatarr:boolean,
+                        point1:Pair<number,number>=null as unknown as Pair<number,number>, 
+                        point2:Pair<number,number>=null as unknown as Pair<number,number>
+                    ):void{
+        let limit:Pair<number,number>=undefined as unknown as Pair<number,number>;
+        let line:Line=undefined as unknown as Line;
+        if(whatarr){
+            //whatarr is true as this.b, so downarr
+            limit=new Pair(this.fig.arrdown.secup[index],this.fig.arrdown.secup[index+1]);
+            line=this.fig.arrdown.linearr[index]
+        }else{
+            limit=new Pair(this.fig.arrup.secup[index],this.fig.arrup.secup[index+1]);
+            line=this.fig.arrup.linearr[index]
+        }
+        if(point1==null){
+            point1=new Pair(limit.first,line.funct(limit.first))
+        }
+        if(point2==null){
+            point2=new Pair(limit.second,line.funct(limit.second))
+        }
+
+        if(whatarr){
+            
+        }else{
+
+        }
+        
+    }
+
+
     compile():void{
         this.deletebuckets
         =new CircularBuffer<Point[]>(
@@ -755,49 +796,93 @@ export class ReflectCan extends Canvas{
         }
 
         //wokr both if inside
-        if(a.ax<this.fig.intersectdown){
+        
+        if(a.ax>this.fig.intersectup){
             let uppair:Pair<number,number>=new Pair(this.fig.arrup.linearr.length,this.fig.arrup.linearr.length);
             let downpair:Pair<number,number>=new Pair(this.fig.arrdown.linearr.length,this.fig.arrdown.linearr.length);
             if(a.maxangle.funct(this.fig.intersectdown)>0){
-                uppair.first=this.fig.arrup.findcrossrev(a.maxangle)+1;
-                if(uppair.first==-1){
+                uppair.first=this.fig.arrup.findcrossrev(a.maxangle);
+                if(uppair.first==-2){
                     console.log("possibly error")
                 }
             }else{
-                downpair.first=-this.fig.arrdown.findcrossrevalt(a.maxangle)-1;
-                if(downpair.first==1){
+                downpair.first=-this.fig.arrdown.findcrossrevalt(a.maxangle);
+                if(downpair.first==-2){
                     console.log("possibly error")
                 }
             }
 
             if(a.minangle.funct(this.fig.intersectdown)>0){
-                uppair.second=this.fig.arrup.findcrossrev(a.minangle)+1;
-                if(uppair.second==-1){
+                uppair.second=this.fig.arrup.findcrossrev(a.minangle);
+                if(uppair.second==-2){
                     console.log("possibly error")
                 }
             }else{
-                downpair.second=-this.fig.arrdown.findcrossrevalt(a.minangle)-1;
-                if(downpair.second==1){
+                downpair.second=-this.fig.arrdown.findcrossrevalt(a.minangle);
+                if(downpair.second==-2){
                     console.log("possibly error")
                 }
             }
 
-            //spetial cases
-
-            for(let i=uppair.first+1;i<uppair.second;i++){
-                this.createbuckets
+            firstpart:{
+                if(uppair.first!=this.fig.arrup.linearr.length && uppair.second!=this.fig.arrup.linearr.length){
+                    break firstpart;
+                }
+                if(uppair.first==uppair.second){
+                    this.createbuckets.atg().push(
+                        new Point()
+                    )
+                    break firstpart;
+                }else{
+                    this.createbuckets
+                    if(uppair.second!=this.fig.arrup.linearr.length){
+                        this.createbuckets
+                    }
+                }
+            
+                for(let i=uppair.first+1;i<uppair.second;i++){
+                    this.createbuckets
+                }
             }
 
-            //spetial cases
+
+
+
+            if(a.minangle.funct(this.fig.intersectdown)>0){
+                uppair.second=this.fig.arrup.findcrossrev(a.minangle);
+                if(uppair.second==-2){
+                    console.log("possibly error")
+                }
+            }else{
+                downpair.second=-this.fig.arrdown.findcrossrevalt(a.minangle);
+                if(downpair.second==-2){
+                    console.log("possibly error")
+                }
+            }
+            if(uppair.first!=this.fig.arrup.linearr.length && uppair.second!=this.fig.arrup.linearr.length){
+                break firstpart;
+            }
+            if(uppair.first==uppair.second){
+                this.createbuckets.atg().push(
+                    new Point()
+                )
+                break firstpart;
+            }else{
+                this.createbuckets
+                if(uppair.second!=this.fig.arrup.linearr.length){
+                    this.createbuckets
+                }
+            }
 
             for(let i=downpair.first+1;i<downpair.second;i++){
                 this.createbuckets
             }
 
         }
+        
 
 
-        if(a.ax>this.fig.intersectup){
+        if(a.ax<this.fig.intersectdown){
             if(a.maxangle.funct(this.fig.intersectup)>0){
                 this.fig.arrup.findcrossalt(a.maxangle);
             }else{
