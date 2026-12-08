@@ -25,6 +25,7 @@ export class Editor extends Canvas {
         ctx.beginPath();
         ctx.moveTo(this.offsetx + x1 * this.renderscale, this.offsety + y1 * this.renderscale);
         ctx.lineTo(this.offsetx + x2 * this.renderscale, this.offsety + y2 * this.renderscale);
+        ctx.strokeStyle = 'red';
         ctx.stroke();
     }
     lineedit(relativecoords) {
@@ -46,7 +47,6 @@ export class Editor extends Canvas {
         const line = this.lineedit(relativecoords);
         this.fig.addlinef(line);
         this.figtocanvas();
-        this.renderlines();
     }
 }
 document.addEventListener("DOMContentLoaded", function () {
@@ -55,11 +55,4 @@ document.addEventListener("DOMContentLoaded", function () {
     console.log(canvas.width);
     console.log(canvas.height);
     const editor = new Editor(canvas, canvasontop, 30);
-    let line = new Line(0, 0);
-    line.create(new Pair(0, 0), new Pair(1, 0.0001));
-    editor.drawline(line);
-    console.log(canvas);
-    console.log(editor.canvas);
-    console.log(canvasontop);
-    console.log(editor);
 });
